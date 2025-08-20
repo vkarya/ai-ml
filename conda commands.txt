@@ -1,0 +1,32 @@
+conda create --prefix ./env pandas numpy matplotlib scikit-learn
+
+conda install jupyter
+
+conda --version
+
+conda install python=3.10
+
+conda env list
+
+conda activate F:\mycondaworkspace\env
+
+conda deactivate
+
+jupyter notebook
+
+conda search scikit-learn
+
+conda list python 
+
+conda uninstall scikit-learn python
+
+conda install seaborn
+
+
+-------export existing env configuration to new project (Another way to create new project) ------
+
+conda env export > environment.yml
+
+----Use environment.yml file to create new environment
+
+conda env create --prefix ./env -f ../environment.yml

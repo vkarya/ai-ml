@@ -1,0 +1,214 @@
+Step 1: Define web.xml
+
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app version="2.4" xmlns="http://java.sun.com/xml/ns/j2ee"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://java.sun.com/xml/ns/j2ee http://java.sun.com/xml/ns/j2ee/web-app_2_4.xsd">
+    <display-name>SpringMvcJdbcTemplate</display-name>
+    <context-param>
+        <param-name>contextClass</param-name>
+        <param-value>
+            org.springframework.web.context.support.AnnotationConfigWebApplicationContext
+        </param-value>
+    </context-param>
+    <listener>
+        <listener-class>org.springframework.web.context.ContextLoaderListener</listener-class>
+    </listener>
+ 
+    <servlet>
+        <servlet-name>SpringDispatcher</servlet-name>
+        <servlet-class>org.springframework.web.servlet.DispatcherServlet</servlet-class>
+        <init-param>
+            <param-name>contextClass</param-name>
+            <param-value>
+                org.springframework.web.context.support.AnnotationConfigWebApplicationContext
+            </param-value>
+        </init-param>
+        <init-param>
+            <param-name>contextConfigLocation</param-name>
+            <param-value>net.codejava.spring</param-value>
+        </init-param>
+        <load-on-startup>1</load-on-startup>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>SpringDispatcher</servlet-name>
+        <url-pattern>/</url-pattern>
+    </servlet-mapping>
+ 
+    <session-config>
+        <session-timeout>30</session-timeout>
+    </session-config>
+</web-app>
+
+		
+		
+Step 2: Creating the SpringConfig Class
+
+
+@EnableWebMvc
+@ComponentScan(basePackages = "com.example")
+public class SpringConfig extends WebMvcConfigurerAdapter{
+   
+    @Bean
+    public ViewResolver viewResolver() {@Configuration
+        InternalResourceViewResolver viewResolver = new InternalResourceViewResolver();
+        viewResolver.setViewClass(JstlView.class);
+        viewResolver.setPrefix("/WEB-INF/pages/");
+        viewResolver.setSuffix(".jsp");
+        return viewResolver;
+    }
+    @Override
+    public void configureDefaultServletHandling(DefaultServletHandlerConfigurer configurer) {
+        configurer.enable();
+    }
+}
+
+Step 3: Replacing Web.xml
+
+public class WebServletConfiguration implements WebApplicationInitializer{
+    public void onStartup(ServletContext ctx) throws ServletException {
+        AnnotationConfigWebApplicationContext webCtx = new AnnotationConfigWebApplicationContext();
+        webCtx.register(SpringConfig.class);
+        webCtx.setServletContext(ctx);
+        ServletRegistration.Dynamic servlet = ctx.addServlet("dispatcher", new DispatcherServlet(webCtx));
+        servlet.setLoadOnStartup(1);
+        servlet.addMapping("/");
+    }
+}
+
+Step 4: Create a Controller Class
+
+
+@Controller
+public class GreetController {
+    @RequestMapping(path= "/greet/{name}",method=RequestMethod.GET)    
+    public String greet(@PathVariable String name, ModelMap model){
+        String greet =" Hello !!!" + name + " How are You?";
+        model.addAttribute("greet", greet);
+        System.out.println(greet);
+        
+        return "greet";
+    }
+}
+
+Step 5: Create a JSP Page to Show the Message
+
+
+Loading multiple properties files
+Spring allows us to specify multiple properties files for the PropertyPlaceholderConfigurer bean declaration as follows:
+
+<bean id="appProperties"
+    class="org.springframework.beans.factory.config.PropertyPlaceholderConfigurer">
+    <property name="locations">
+        <list>
+            <value>classpath:mail.properties</value>
+            <value>classpath:database.properties</value>
+        </list>
+    </property>
+</bean>
+
+ https://www.codejava.net/frameworks/spring/spring-mvc-with-jdbctemplate-example
+ 
+ Exception-Handling
+ 
+ @Controller
+public class MainController {
+
+	@RequestMapping(value = "/{type:.+}", method = RequestMethod.GET)
+	public ModelAndView getPages(@PathVariable("type") String type)
+		throws Exception {
+
+	  if ("error".equals(type)) {
+		// go handleCustomException
+		throw new CustomGenericException("E888", "This is custom message");
+	  } else if ("io-error".equals(type)) {
+		// go handleAllException
+		throw new IOException();
+	  } else {
+		return new ModelAndView("index").addObject("msg", type);
+	  }
+
+	}
+
+	@ExceptionHandler(CustomGenericException.class)
+	public ModelAndView handleCustomException(CustomGenericException ex) {
+
+		ModelAndView model = new ModelAndView("error/generic_error");
+		model.addObject("errCode", ex.getErrCode());
+		model.addObject("errMsg", ex.getErrMsg());
+
+		return model;
+
+	}
+
+	@ExceptionHandler(Exception.class)
+	public ModelAndView handleAllException(Exception ex) {
+
+		ModelAndView model = new ModelAndView("error/generic_error");
+		model.addObject("errMsg", "this is Exception.class");
+
+		return model;
+
+	}
+
+}
+
+To apply Validation using the Bean Validation API in our Spring MVC application.
+
+If you are using Maven, add the following dependencies to your pom.xml file:
+
+Bean Validation API 1.1:
+
+<dependency>
+    <groupId>javax.validation</groupId>
+    <artifactId>validation-api</artifactId>
+    <version>1.1.0.Final</version>
+</dependency>
+ 
+
+Hibernate Validator 5.0.1.Final:
+
+<dependency>
+    <groupId>org.hibernate</groupId>
+    <artifactId>hibernate-validator</artifactId>
+    <version>5.0.1.Final</version>
+ </dependency>
+ 
+ controller:
+ if (result.hasErrors()) {
+ 
+    // form validation error
+ 
+} else {
+ 
+    // form input is ok
+}
+
+JSP:
+<form:errors path="email" />
+
+public class User {
+    @NotEmpty
+    @Email
+    private String email;
+     
+    @NotEmpty(message = "Please enter your password.")
+    @Size(min = 6, max = 15, message = "Your password must between 6 and 15 characters")
+    private String password;
+ 
+    public String getEmail() {
+        return email;
+    }
+ 
+    public void setEmail(String email) {
+        this.email = email;
+    }
+ 
+    public String getPassword() {
+        return password;
+    }
+ 
+    public void setPassword(String password) {
+        this.password = password;
+    }
+}
